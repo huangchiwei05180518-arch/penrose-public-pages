@@ -1,0 +1,51 @@
+name: Deploy verified Penrose teaching edition
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: penrose-pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and expand the public distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' cb9d8bcb98d2c1cb69c2978784029f710d7641ba23bf333bee1c8ee040b969a4 penrose-public-pages-r2.zip | sha256sum -c -
+          python - <<'PY'
+          import pathlib, stat, zipfile
+          out = pathlib.Path('site')
+          with zipfile.ZipFile('penrose-public-pages-r2.zip') as z:
+              entries = z.infolist()
+              names = {x.filename for x in entries}
+              assert len(entries) == len(names) == 130
+              assert {'index.html','dodecahedron/index.html','ai/index.html','ai/models.json','ai/117-137-native-xy.png'} <= names
+              assert sum(x.file_size for x in entries) < 15_000_000
+              for x in entries:
+                  p = pathlib.PurePosixPath(x.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in x.filename
+                  assert not stat.S_ISLNK(x.external_attr >> 16)
+                  assert x.filename == '.nojekyll' or all(not part.startswith('.') for part in p.parts)
+                  assert not x.filename.endswith('.zip')
+              z.extractall(out)
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
