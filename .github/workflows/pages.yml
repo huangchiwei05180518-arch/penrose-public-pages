@@ -25,11 +25,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf '%s  %s\n' c7b112d1077472042876caaf8abf8d848910b18d3c71d24c38c6ae1513e9e54c penrose-public-pages-r3-library-integrated.zip | sha256sum -c -
+          printf '%s  %s\n' 9036616083e7862302174f42021895eba9de92d5fcef1f2cf47486bab01cc581 penrose-public-pages-r3-library-classified-r1.zip | sha256sum -c -
           python - <<'PY'
           import pathlib, stat, zipfile
           out = pathlib.Path('site')
-          with zipfile.ZipFile('penrose-public-pages-r3-library-integrated.zip') as z:
+          with zipfile.ZipFile('penrose-public-pages-r3-library-classified-r1.zip') as z:
               entries = z.infolist()
               names = {x.filename for x in entries}
               assert len(entries) == len(names) == 167
