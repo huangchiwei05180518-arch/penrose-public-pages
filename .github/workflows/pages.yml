@@ -25,14 +25,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf '%s  %s\n' 6d6a5a5db8d18715615e02dcafe404d470b17dccb7a1fdeb10e93eb75db66e43 penrose-public-pages-r3.zip | sha256sum -c -
+          printf '%s  %s\n' c7b112d1077472042876caaf8abf8d848910b18d3c71d24c38c6ae1513e9e54c penrose-public-pages-r3-library-integrated.zip | sha256sum -c -
           python - <<'PY'
           import pathlib, stat, zipfile
           out = pathlib.Path('site')
-          with zipfile.ZipFile('penrose-public-pages-r3.zip') as z:
+          with zipfile.ZipFile('penrose-public-pages-r3-library-integrated.zip') as z:
               entries = z.infolist()
               names = {x.filename for x in entries}
-              assert len(entries) == len(names) == 166
+              assert len(entries) == len(names) == 167
               assert {'index.html','dodecahedron/index.html','ai/index.html','ai/models.json','ai/117-137-native-xy.png','gallery/index.html','gallery/manifest.json','gallery/fourth-order-star-1-plus-5.json','dodecahedron/model-scene-export.js'} <= names
               assert sum(x.file_size for x in entries) < 15_000_000
               for x in entries:
